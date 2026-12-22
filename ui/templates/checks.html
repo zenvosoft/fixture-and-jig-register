@@ -1,0 +1,15 @@
+{{define "content"}}
+<div class="page-head"><h1>Checks</h1><a class="button ghost" href="{{.D.Export}}">Export CSV</a></div>
+<form class="filters" method="get" action="/checks">
+{{input .D.F "q" "Fixture, check or person" "search"}}
+{{choose .D.F "result" "Result" .D.States}}
+{{input .D.F "from" "From" "date"}}
+{{input .D.F "to" "To" "date"}}
+<button type="submit">Show</button><a class="button ghost" href="/checks">Clear</a>
+</form>
+<div class="table-wrap"><table><thead><tr><th>Check</th><th>Fixture</th><th>Date</th><th class="num">Cycles</th><th>Reason</th><th>Result</th><th class="num">Uses in doubt</th><th>By</th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td><a href="/checks/{{.ID}}">{{.Number}}</a></td><td><a href="/fixtures/{{.FixtureID}}">{{.Fixture.Label}}</a></td><td>{{date .Date}}</td><td class="num">{{.Cycles}}</td><td>{{.Reason}}</td><td>{{if .Passed}}{{badge "good" "Passed"}}{{else}}{{badge "bad" "Failed"}}{{end}}</td><td class="num">{{if not .Passed}}{{.Suspect}}{{end}}</td><td>{{.By}}</td></tr>
+{{else}}<tr><td colspan="8" class="empty">No checks found.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+<p class="hint">Uses in doubt: how often the fixture was handed out between its last passed check and the failed one.</p>
+{{end}}

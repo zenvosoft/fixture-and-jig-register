@@ -1,0 +1,24 @@
+{{define "content"}}
+<section class="card"><h1>{{.D.Title}}</h1>
+<form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{input .D.F "number" "Fixture number" "text" "required" "maxlength=40"}}
+{{input .D.F "name" "Name" "text" "required" "maxlength=120"}}
+{{choose .D.F "kind" "Kind" .D.Kinds "required"}}
+{{input .D.F "location" "Place in the store" "text" "required" "maxlength=40"}}
+{{input .D.F "drawing" "Drawing number" "text" "maxlength=60"}}
+{{if .D.New}}{{input .D.F "revision" "Fixture revision" "text" "maxlength=20"}}{{end}}
+{{input .D.F "weight_kg" "Weight in kg" "number" "min=0" "step=any"}}
+{{input .D.F "cost" "Purchase cost" "number" "min=0" "step=any"}}
+{{input .D.F "owner" "Owner, if it belongs to a customer" "text" "maxlength=80"}}
+{{input .D.F "asset_tag" "Owner's number" "text" "maxlength=60"}}
+{{input .D.F "every_months" "Check every … months (0 = not by time)" "number" "min=0" "max=120"}}
+{{input .D.F "every_cycles" "Check every … cycles (0 = not by use)" "number" "min=0"}}
+{{input .D.F "life_cycles" "Planned life in cycles (0 = not planned)" "number" "min=0"}}
+{{if .D.New}}{{input .D.F "cycles" "Cycles so far" "number" "min=0"}}{{end}}
+</div>
+{{textarea .D.F "notes" "Notes" "maxlength=1000"}}
+{{if .D.New}}<p class="hint">A new entry starts on hold. It is released by its first passed check.</p>{{else}}<p class="hint">The revision changes when a modification is finished. The cycles change through use.</p>{{end}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form></section>
+{{end}}

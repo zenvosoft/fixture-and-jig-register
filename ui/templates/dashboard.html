@@ -1,0 +1,27 @@
+{{define "content"}}
+<div class="page-head"><h1>Dashboard</h1><div class="actions">
+<a class="button" href="/find">Find a fixture</a><a class="button ghost" href="/loans">Book one back in</a>
+</div></div>
+<div id="live" data-refresh="60">
+<div class="stats">
+<div class="stat good"><strong>{{.D.Usable}}</strong><span>ready to be handed out</span></div>
+<div class="stat"><strong>{{.D.InUse}}</strong><span>at a machine</span></div>
+<div class="stat{{if .D.Hold}} warn{{end}}"><strong>{{.D.Hold}}</strong><span>on hold</span></div>
+<div class="stat"><strong>{{.D.Repair}}</strong><span>in repair</span></div>
+<div class="stat{{if .D.Overdue}} bad{{end}}"><strong>{{len .D.Overdue}}</strong><span>in the store with an overdue check</span></div>
+<div class="stat{{if .D.Missing}} bad{{end}}"><strong>{{.D.Missing}}</strong><span>missing</span></div>
+</div>
+{{if .D.RunPast}}<section class="card alarm"><h2>Producing although the check is due</h2>
+<p>Bring these fixtures back and check them. If the check fails, the parts made since the last pass are in doubt.</p>
+<ul>{{range .D.RunPast}}<li><a href="/loans/{{.Loan.ID}}">{{.Label}}</a> at {{.Loan.Machine}}, job {{.Loan.Job}}: {{index .Blocks 1}}</li>{{end}}</ul></section>{{end}}
+{{if .D.NoSpare}}<section class="card alarm"><h2>Operations without a fixture</h2>
+<p>Every fixture made for these operations is blocked.</p>
+<ul>{{range .D.NoSpare}}<li><strong>{{.Part}}{{if .PartRev}} rev. {{.PartRev}}{{end}}, operation {{.Op}}</strong>: <a href="/fixtures/{{.FixtureID}}">{{.Fixture}}</a>. {{.Reason}}</li>{{end}}</ul></section>{{end}}
+</div>
+{{if .D.Late}}<h2>Not returned in time</h2>{{template "loantable" .D.Late}}{{end}}
+{{if .D.Overdue}}<h2>Check overdue</h2>{{template "fixturetable" .D.Overdue}}{{end}}
+{{if .D.Soon}}<h2>Check due soon</h2>{{template "fixturetable" .D.Soon}}
+<p class="hint">Due soon means: within {{.D.Settings.SoonDays}} days, or {{.D.Settings.SoonPercent}}% of the cycles between two checks are used.</p>{{end}}
+{{if .D.Repairs}}<h2>Open repairs</h2>{{template "repairtable" .D.Repairs}}{{end}}
+{{if .D.Tasks}}<h2>Care that is due</h2>{{template "taskfixtures" .D.Tasks}}{{end}}
+{{end}}

@@ -1,0 +1,17 @@
+{{define "content"}}
+<section class="card"><h1>{{.D.Title}}</h1>
+<form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{input .D.F "name" "What is checked" "text" "required" "maxlength=100"}}
+{{choose .D.F "kind" "Kind" .D.Kinds "required"}}
+{{input .D.F "nominal" "Nominal" "number" "step=any"}}
+{{input .D.F "lower" "Lower limit" "number" "step=any"}}
+{{input .D.F "upper" "Upper limit" "number" "step=any"}}
+{{input .D.F "unit" "Unit" "text" "maxlength=10"}}
+{{input .D.F "method" "Method or gauge" "text" "maxlength=200"}}
+</div>
+{{if not .D.New}}{{checkbox .D.F "active" "Part of the check"}}{{end}}
+<p class="hint">Enter limits as absolute sizes, not as deviations. Use the wear limit, which can be wider than the tolerance for making the fixture. Visual points need no numbers.</p>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form></section>
+{{end}}

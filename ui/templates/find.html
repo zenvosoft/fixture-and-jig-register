@@ -1,0 +1,24 @@
+{{define "content"}}
+<h1>Find a fixture</h1>
+<form class="filters card" method="get" action="/find">
+{{input .D.F "part" "Part number" "text" "required" "maxlength=60" "autofocus"}}
+{{input .D.F "rev" "Part revision" "text" "maxlength=20"}}
+{{input .D.F "op" "Operation" "text" "maxlength=20"}}
+<button type="submit">Find</button>
+</form>
+{{if .D.Asked}}
+{{range .D.Matches}}
+<section class="card match {{if .Usable}}yes{{else}}no{{end}}">
+<div class="page-head"><h2><a href="/fixtures/{{.ID}}">{{.Label}}</a></h2>
+{{if .Usable}}{{if can $ "operator"}}<a class="button" href="/fixtures/{{.ID}}/issue?{{$.D.Query}}&amp;op={{.Fit.Op}}">Hand out</a>{{end}}{{else}}{{badge "bad" "Do not use"}}{{end}}</div>
+<dl class="facts">
+<dt>Place</dt><dd class="place">{{.Place}}</dd>
+<dt>Operation</dt><dd>{{.Fit.Op}}, {{if .Fit.PartRev}}part revision {{.Fit.PartRev}} only{{else}}all part revisions{{end}}{{if .Fit.Note}}. {{.Fit.Note}}{{end}}</dd>
+{{if .Usable}}<dt>Next check</dt><dd>{{template "due" .}} {{badge .DueKind .DueText}}{{if .DueCycles}}, {{.CyclesLeft}} cycles left{{end}}</dd>{{end}}
+</dl>
+{{if .Blocks}}<ul class="why">{{range .Blocks}}<li>{{.}}</li>{{end}}</ul>{{end}}
+{{if .Heavy}}{{template "lifting" .}}{{end}}
+</section>
+{{else}}<section class="card"><p class="empty">No fixture is assigned to this part and operation. Check the spelling, or ask the toolroom to assign one.</p></section>{{end}}
+{{end}}
+{{end}}

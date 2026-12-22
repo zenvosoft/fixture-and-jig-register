@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="page-head"><h1>Due up to {{date .D.Until}}</h1><button class="ghost" type="button" data-print>Print</button></div>
+<form class="filters" method="get" action="/due">{{input .D.F "until" "Up to" "date"}}<button type="submit">Show</button></form>
+<h2>Checks</h2>
+{{template "fixturetable" .D.Rows}}
+<h2>Care</h2>
+{{template "taskfixtures" .D.Tasks}}
+<p class="hint">Checks that are due by cycles are listed once they are due or due soon, because nobody knows the day. Fixtures in repair are left out. They need a check when the work is finished.</p>
+{{end}}

@@ -1,0 +1,20 @@
+/* Styles specific to the fixture register. */
+.filters .field,.filters .check{margin:0}
+.filters.card{margin-bottom:1rem}
+.field.grow{flex:1;min-width:220px}
+.page-head h2{margin:0}
+.history{margin:0;padding-left:1.1rem}
+.lines{white-space:pre-line}
+.place{font-weight:700;font-size:1.15rem}
+.alarm{border-left:6px solid var(--bad)}
+.match{border-left:6px solid var(--line)}
+.match.yes{border-left-color:var(--good)}
+.match.no{border-left-color:var(--bad)}
+.why{margin:.5rem 0;padding-left:1.1rem;color:var(--bad);font-weight:600}
+.lifting{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:.6rem 1rem;margin:0 0 1rem}
+.finding{min-width:170px}
+.finding label{position:absolute;left:-999px}
+.finding .field{margin:0}
+td .inline{flex-wrap:nowrap}
+td .inline input{min-width:8rem}
+@media print{a{color:inherit;text-decoration:none}}

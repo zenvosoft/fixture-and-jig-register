@@ -1,0 +1,25 @@
+{{define "content"}}{{$r := .D.Repair}}
+<div class="page-head"><h1>{{$r.KindText}} {{$r.Number}} {{badge $r.StatusKind $r.StatusText}}{{if and $r.Open $r.Blocks}} {{badge "bad" "Blocks use"}}{{end}}</h1><a class="button ghost" href="/fixtures/{{$r.FixtureID}}">Fixture</a></div>
+<section class="card"><dl class="facts">
+<dt>Fixture</dt><dd>{{$r.Fixture.Label}}, revision {{or $r.Fixture.Revision "–"}}</dd>
+<dt>What has to be done</dt><dd class="lines">{{$r.Problem}}</dd>
+<dt>Ordered</dt><dd>{{datetime $r.CreatedAt}}, {{$r.Source}}</dd>
+{{if $r.Toolmaker}}<dt>Toolmaker</dt><dd>{{$r.Toolmaker}}, started {{datetime $r.StartedAt}}</dd>{{end}}
+{{if $r.StartedAt.IsZero}}{{else}}<dt>Time on the bench</dt><dd>{{dur $r.Bench}}</dd>{{end}}
+{{if $r.Work}}<dt>Work</dt><dd class="lines">{{$r.Work}}</dd>{{end}}
+{{if eq $r.Status "done"}}<dt>Finished</dt><dd>{{datetime $r.EndedAt}}{{if $r.Revision}}, new revision {{$r.Revision}}{{end}}</dd>
+<dt>Cost</dt><dd>{{printf "%.2f" $r.Cost}} = {{$r.Minutes}} minutes, {{printf "%.2f" $r.LabourCost}} + material {{printf "%.2f" $r.Material}}</dd>{{end}}
+</dl></section>
+{{if can $ "operator"}}
+{{if eq $r.Status "open"}}<section class="card narrow left"><h2>Start the work</h2><form method="post" action="/repairs/{{$r.ID}}/start">{{csrf $}}{{formerror .D.F}}
+{{input .D.F "toolmaker" "Toolmaker" "text" "required" "maxlength=80"}}<button type="submit">Start</button></form></section>{{end}}
+{{if eq $r.Status "working"}}<section class="card"><h2>Finish the work</h2><form method="post" action="/repairs/{{$r.ID}}/finish">{{csrf $}}{{formerror .D.F}}
+{{textarea .D.F "work" "Work done" "required" "maxlength=1000"}}
+<div class="form-grid">{{input .D.F "minutes" "Working time in minutes" "number" "required" "min=0"}}
+{{input .D.F "material" "Material cost" "number" "min=0" "step=any"}}
+{{if eq $r.Kind "modify"}}{{input .D.F "revision" "New fixture revision" "text" "required" "maxlength=20"}}{{end}}</div>
+<p class="hint">After that the fixture is on hold until it passes a check.{{if eq $r.Kind "modify"}} Change the check points first if the modification moved a stop or a pin.{{end}}</p>
+<button type="submit">Finish</button></form></section>{{end}}{{end}}
+{{if and $r.Open (can $ "supervisor")}}<section class="card"><form class="inline" method="post" action="/repairs/{{$r.ID}}/cancel" data-confirm="Cancel this work?">{{csrf $}}
+<div class="field grow"><label for="reason">Reason for cancelling</label><input id="reason" name="reason" required maxlength="300"></div><button class="danger" type="submit">Cancel the work</button></form></section>{{end}}
+{{end}}

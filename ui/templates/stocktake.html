@@ -1,0 +1,14 @@
+{{define "content"}}
+<div class="page-head"><h1>Stocktake</h1><button class="ghost" type="button" data-print>Print</button></div>
+<p>{{if .D.All}}All fixtures in service, in order of their place.{{else}}Fixtures that nobody had in hand for more than {{.D.Settings.SeenDays}} days, longest first.{{end}} Every hand-out, return, check and confirmation here counts as seen.</p>
+<form class="filters" method="get" action="/stocktake">
+{{input .D.F "q" "Number, place or owner" "search"}}
+{{checkbox .D.F "all" "Show all"}}
+<button type="submit">Show</button>
+</form>
+<div class="table-wrap"><table><thead><tr><th>Fixture</th><th>Owner</th><th>State</th><th>Last seen</th><th>Place found</th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td><a href="/fixtures/{{.ID}}">{{.Label}}</a></td><td>{{if .Owner}}{{.Owner}} {{.AssetTag}}{{end}}</td><td>{{badge .StatusKind .StatusText}}{{if .Loan.ID}} at {{.Loan.Machine}}{{end}}</td><td>{{date .SeenAt}} by {{.SeenBy}}</td>
+<td>{{if can $ "operator"}}<form class="inline" method="post" action="/fixtures/{{.ID}}/seen">{{csrf $}}{{if $.D.All}}<input type="hidden" name="all" value="on">{{end}}<input name="location" aria-label="Place" value="{{.Location}}" maxlength="40"><button type="submit">Seen here</button></form>{{else}}{{.Location}}{{end}}</td></tr>
+{{else}}<tr><td colspan="5" class="empty">Nothing to look for.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

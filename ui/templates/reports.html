@@ -1,0 +1,18 @@
+{{define "content"}}{{$t := .D.Total}}
+<div class="page-head"><h1>Use, checks and repair cost</h1><a class="button ghost" href="{{.D.Export}}">Export CSV</a></div>
+<form class="filters" method="get" action="/reports">{{input .D.F "from" "From" "date"}}{{input .D.F "to" "To" "date"}}<button type="submit">Show</button></form>
+<div class="stats">
+<div class="stat"><strong>{{$t.Uses}}</strong><span>uses, {{$t.Cycles}} cycles</span></div>
+<div class="stat"><strong>{{$t.Checks}}</strong><span>checks</span></div>
+<div class="stat{{if $t.Failed}} bad{{end}}"><strong>{{pct $t.FailRate}}</strong><span>of the checks failed ({{$t.Failed}})</span></div>
+<div class="stat"><strong>{{$t.Repairs}}</strong><span>finished repairs, {{dur $t.Bench}} on the bench</span></div>
+<div class="stat"><strong>{{printf "%.2f" $t.Cost}}</strong><span>repair cost</span></div>
+</div>
+{{if not .D.HasRate}}<p class="flash">The hourly rate is 0, so the cost contains material only. {{if can $ "supervisor"}}<a href="/settings">Set the rate</a>{{end}}</p>{{end}}
+<section class="card"><h2>Highest repair cost</h2>{{bars .D.Costs}}</section>
+<div class="table-wrap"><table><thead><tr><th>Fixture</th><th class="num">Uses</th><th class="num">Cycles</th><th class="num">Checks</th><th class="num">Failed</th><th class="num">Uses in doubt</th><th class="num">Repairs</th><th>On the bench</th><th class="num">Cost</th><th class="num">Cost per 1,000 cycles</th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td><a href="/fixtures/{{.Fixture.ID}}">{{.Fixture.Label}}</a></td><td class="num">{{.Uses}}</td><td class="num">{{.Cycles}}</td><td class="num">{{.Checks}}</td><td class="num">{{.Failed}}</td><td class="num">{{.Suspects}}</td><td class="num">{{.Repairs}}</td><td>{{if .Repairs}}{{dur .Bench}}{{end}}</td><td class="num">{{printf "%.2f" .Cost}}</td><td class="num">{{if .Cycles}}{{printf "%.2f" .CostPerThou}}{{else}}–{{end}}</td></tr>
+{{else}}<tr><td colspan="10" class="empty">Nothing happened in this period.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+<p class="hint">Cycles belong to the day on which the fixture was handed out, repairs to the day on which they were finished. Cost = minutes ÷ 60 × hourly rate on that day + material. Failed = failed checks ÷ checks × 100.</p>
+{{end}}

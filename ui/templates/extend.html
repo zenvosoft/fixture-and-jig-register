@@ -1,0 +1,11 @@
+{{define "content"}}{{$x := .D.Fixture}}
+<section class="card narrow left"><h1>Postpone the check</h1>
+<p>{{$x.Label}}: due {{template "due" $x}}, counter at {{$x.Cycles}}.</p>
+<form method="post" action="/fixtures/{{$x.ID}}/extend">{{csrf $}}{{formerror .D.F}}
+{{if $x.EveryMonths}}{{input .D.F "days" "Days" "number" "min=0"}}{{end}}
+{{if $x.EveryCycles}}{{input .D.F "cycles" "Cycles" "number" "min=0"}}{{end}}
+{{textarea .D.F "reason" "Reason" "required" "maxlength=300"}}
+<p class="hint">Allowed once between two passed checks: at most {{$x.Settings.ExtendDays}} days and {{$x.Settings.ExtendPercent}}% of the cycle interval. It is recorded with your name.</p>
+<div class="actions"><button type="submit">Postpone</button><a class="button ghost" href="/fixtures/{{$x.ID}}">Cancel</a></div>
+</form></section>
+{{end}}

@@ -1,0 +1,11 @@
+{{define "content"}}
+<div class="page-head"><h1>Fixture register</h1><div class="actions"><a class="button ghost" href="{{.D.Export}}">Export CSV</a>{{if can $ "supervisor"}}<a class="button" href="/fixtures/new">Add fixture</a>{{end}}</div></div>
+<form class="filters" method="get" action="/fixtures">
+{{input .D.F "q" "Number, name, place or owner" "search"}}
+{{choose .D.F "status" "State" .D.Statuses}}
+{{choose .D.F "due" "Check" .D.Dues}}
+<button type="submit">Show</button><a class="button ghost" href="/fixtures">Clear</a>
+</form>
+{{template "fixturetable" .D.Rows}}
+{{pager .D.Pager}}
+{{end}}

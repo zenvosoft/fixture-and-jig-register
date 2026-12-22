@@ -1,0 +1,13 @@
+{{define "content"}}
+<section class="card"><h1>{{.D.Title}}</h1>
+<form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{input .D.F "name" "What has to be done" "text" "required" "maxlength=120"}}
+{{input .D.F "every_days" "Every … days (0 = not by time)" "number" "min=0" "max=3650"}}
+{{input .D.F "every_cycles" "Every … cycles (0 = not by use)" "number" "min=0"}}
+</div>
+{{if not .D.New}}{{checkbox .D.F "active" "In use"}}{{end}}
+<p class="hint">With both intervals, whichever comes first counts. A task that is due warns, but does not block the fixture.</p>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form></section>
+{{end}}

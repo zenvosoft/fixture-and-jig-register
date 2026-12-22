@@ -1,0 +1,12 @@
+{{define "content"}}
+<div class="page-head"><h1>In use</h1><a class="button ghost" href="{{.D.Export}}">Export CSV</a></div>
+<form class="filters" method="get" action="/loans">
+{{input .D.F "q" "Fixture, machine, job, part or person" "search"}}
+{{choose .D.F "state" "State" .D.States}}
+{{input .D.F "from" "Out from" "date"}}
+{{input .D.F "to" "Out to" "date"}}
+<button type="submit">Show</button><a class="button ghost" href="/loans">Clear</a>
+</form>
+{{template "loantable" .D.Rows}}
+{{pager .D.Pager}}
+{{end}}

@@ -1,0 +1,11 @@
+{{define "content"}}
+<div class="page-head"><h1>Repairs</h1><a class="button ghost" href="{{.D.Export}}">Export CSV</a></div>
+<form class="filters" method="get" action="/repairs">
+{{input .D.F "q" "Fixture, repair or toolmaker" "search"}}
+{{choose .D.F "state" "State" .D.States}}
+<button type="submit">Show</button><a class="button ghost" href="/repairs">Clear</a>
+</form>
+{{template "repairtable" .D.Rows}}
+{{pager .D.Pager}}
+<p class="hint">Order a repair on the page of the fixture. Work that blocks a fixture comes first.</p>
+{{end}}

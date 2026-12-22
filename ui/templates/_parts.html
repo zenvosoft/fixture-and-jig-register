@@ -1,0 +1,46 @@
+{{define "history"}}
+<section class="card"><h2>History</h2>
+{{if .}}<ul class="history">{{range .}}<li><span class="hint">{{datetime .CreatedAt}}</span> <strong>{{.Actor}}</strong> {{.Action}}{{if .Detail}}: {{.Detail}}{{end}}</li>{{end}}</ul>
+{{else}}<p class="empty">Nothing recorded yet.</p>{{end}}
+</section>
+{{end}}
+
+{{define "due"}}{{if .DueDate.IsZero}}{{if not .DueCycles}}–{{end}}{{else}}{{date .DueDate}}{{end}}{{if .DueCycles}}{{if not .DueDate.IsZero}}<br>{{end}}{{.DueCycles}} cycles{{end}}{{end}}
+
+{{define "fixturetable"}}
+<div class="table-wrap"><table>
+<thead><tr><th>Fixture</th><th>Name</th><th>Kind</th><th>Place</th><th>State</th><th class="num">Cycles</th><th>Next check</th><th></th></tr></thead>
+<tbody>{{range .}}<tr>
+<td><a href="/fixtures/{{.ID}}"><strong>{{.Number}}</strong></a></td><td>{{.Name}}{{if .Owner}}<br><span class="hint">Property of {{.Owner}}</span>{{end}}</td><td>{{.Kind}}</td>
+<td>{{.Place}}</td><td>{{badge .StatusKind .StatusText}}{{if and .HoldReason (ne .Status "store") (ne .Status "use")}}<br><span class="hint">{{.HoldReason}}</span>{{end}}</td>
+<td class="num">{{.Cycles}}</td><td>{{template "due" .}}</td><td>{{badge .DueKind .DueText}}{{if .Extended}} {{badge "warn" "Postponed"}}{{end}}</td>
+</tr>{{else}}<tr><td colspan="8" class="empty">No fixtures found.</td></tr>{{end}}</tbody></table></div>
+{{end}}
+
+{{define "loantable"}}
+<div class="table-wrap"><table>
+<thead><tr><th>Fixture</th><th>Machine</th><th>Job</th><th>Part, operation</th><th>Taken by</th><th>Out since</th><th>Back by</th><th class="num">Cycles</th><th>State</th></tr></thead>
+<tbody>{{range .}}<tr>
+<td><a href="/loans/{{.ID}}">{{.Fixture.Label}}</a></td><td>{{.Machine}}</td><td>{{.Job}}</td><td>{{.Part}}{{if .PartRev}} rev. {{.PartRev}}{{end}}, {{.Op}}</td><td>{{.Person}}</td>
+<td>{{datetime .CreatedAt}}</td><td>{{date .DueBack}}</td><td class="num">{{.Cycles}}</td><td>{{badge .StatusKind .StatusText}}</td>
+</tr>{{else}}<tr><td colspan="9" class="empty">No uses found.</td></tr>{{end}}</tbody></table></div>
+{{end}}
+
+{{define "repairtable"}}
+<div class="table-wrap"><table>
+<thead><tr><th>Repair</th><th>Fixture</th><th>What has to be done</th><th>State</th><th>Toolmaker</th><th>Ordered</th><th class="num">Cost</th></tr></thead>
+<tbody>{{range .}}<tr>
+<td><a href="/repairs/{{.ID}}">{{.Number}}</a><br><span class="hint">{{.KindText}}</span></td><td>{{.Fixture.Label}}</td><td>{{.Problem}}<br><span class="hint">{{.Source}}</span></td>
+<td>{{badge .StatusKind .StatusText}}{{if and .Open .Blocks}} {{badge "bad" "Blocks use"}}{{end}}</td><td>{{.Toolmaker}}</td><td>{{date .CreatedAt}}</td><td class="num">{{if eq .Status "done"}}{{printf "%.2f" .Cost}}{{end}}</td>
+</tr>{{else}}<tr><td colspan="7" class="empty">No repairs found.</td></tr>{{end}}</tbody></table></div>
+{{end}}
+
+{{define "taskfixtures"}}
+<div class="table-wrap"><table>
+<thead><tr><th>Fixture</th><th>Task</th><th>Due</th><th>Last done</th><th>State</th></tr></thead>
+<tbody>{{range .}}<tr>
+<td><a href="/fixtures/{{.FixtureID}}">{{.Fixture.Label}}</a></td><td>{{.Name}}</td><td>{{template "due" .}}</td><td>{{date .LastDone}} at {{.LastCycles}} cycles</td><td>{{badge .DueKind .DueText}}</td>
+</tr>{{else}}<tr><td colspan="5" class="empty">No care task is due.</td></tr>{{end}}</tbody></table></div>
+{{end}}
+
+{{define "lifting"}}<p class="lifting"><strong>{{num .WeightKg}} kg.</strong> Above the weight set for lifting by hand. Use the crane or a lifting aid.</p>{{end}}

@@ -1,0 +1,20 @@
+{{define "content"}}{{$c := .D}}
+<div class="page-head"><h1>Check {{$c.Number}} {{if $c.Passed}}{{badge "good" "Passed"}}{{else}}{{badge "bad" "Failed"}}{{end}}</h1><div class="actions"><button class="ghost" type="button" data-print>Print</button><a class="button ghost" href="/fixtures/{{$c.FixtureID}}">Fixture</a></div></div>
+<section class="card"><dl class="facts">
+<dt>Fixture</dt><dd><a href="/fixtures/{{$c.FixtureID}}">{{$c.Fixture.Label}}</a></dd>
+<dt>Date</dt><dd>{{date $c.Date}}</dd>
+<dt>Counter</dt><dd>{{$c.Cycles}} cycles</dd>
+<dt>Reason</dt><dd>{{$c.Reason}}</dd>
+<dt>Checked by</dt><dd>{{$c.By}}</dd>
+{{if $c.Gauges}}<dt>Gauges</dt><dd>{{$c.Gauges}}</dd>{{end}}
+{{if $c.Note}}<dt>Note</dt><dd class="lines">{{$c.Note}}</dd>{{end}}
+</dl></section>
+<div class="table-wrap"><table><thead><tr><th>Point</th><th>Limits on that day</th><th class="num">Finding</th><th class="num">Tolerance used</th><th>Result</th></tr></thead>
+<tbody>{{range $c.Results}}<tr><td>{{.Name}}</td><td>{{.Limits}}</td><td class="num">{{.ValueText}}</td><td class="num">{{if eq .Kind "measured"}}{{pct .Used}}{{end}}</td><td>{{if .OK}}{{badge "good" "Good"}}{{else}}{{badge "bad" "Not good"}}{{end}}</td></tr>{{end}}</tbody></table></div>
+{{if not $c.Passed}}
+<section class="card alarm"><h2>Parts in doubt</h2>
+<p>{{if $c.Since.IsZero}}The fixture had never passed a check before.{{else}}The fixture passed its last check on {{date $c.Since}}.{{end}} Parts made in it since then may be out of tolerance. Decide with quality whether they have to be measured again.</p></section>
+<div class="table-wrap"><table><thead><tr><th>Out</th><th>Job</th><th>Part, operation</th><th>Machine</th><th class="num">Cycles</th></tr></thead>
+<tbody>{{range $c.Suspect}}<tr><td><a href="/loans/{{.ID}}">{{datetime .CreatedAt}}</a></td><td>{{.Job}}</td><td>{{.Part}}{{if .PartRev}} rev. {{.PartRev}}{{end}}, {{.Op}}</td><td>{{.Machine}}</td><td class="num">{{.Cycles}}</td></tr>
+{{else}}<tr><td colspan="5" class="empty">It was not used in this time.</td></tr>{{end}}</tbody></table></div>{{end}}
+{{end}}

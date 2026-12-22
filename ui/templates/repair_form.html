@@ -1,0 +1,9 @@
+{{define "content"}}{{$x := .D.Fixture}}
+<section class="card narrow left"><h1>Order a repair</h1><p>{{$x.Label}}, revision {{or $x.Revision "–"}}</p>
+<form method="post" action="/fixtures/{{$x.ID}}/repair">{{csrf $}}{{formerror .D.F}}
+{{choose .D.F "kind" "Kind" .D.Kinds "required"}}
+{{textarea .D.F "problem" "What has to be done" "required" "maxlength=500"}}
+{{checkbox .D.F "blocks" "Must not be used before this is done"}}
+<div class="actions"><button type="submit">Order</button><a class="button ghost" href="/fixtures/{{$x.ID}}">Cancel</a></div>
+</form></section>
+{{end}}

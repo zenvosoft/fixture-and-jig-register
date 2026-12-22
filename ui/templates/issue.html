@@ -1,0 +1,20 @@
+{{define "content"}}{{$x := .D.Fixture}}
+<section class="card"><h1>Hand out {{$x.Label}}</h1>
+{{if $x.Blocks}}<ul class="why">{{range $x.Blocks}}<li>{{.}}</li>{{end}}</ul>{{end}}
+<p>Place: <strong class="place">{{$x.Place}}</strong>. Next check: {{template "due" $x}}{{if $x.DueCycles}}, {{$x.CyclesLeft}} cycles left{{end}}.</p>
+{{if $x.Heavy}}{{template "lifting" $x}}{{end}}
+<form method="post" action="/fixtures/{{$x.ID}}/issue">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{input .D.F "machine" "Machine or station" "text" "required" "maxlength=60"}}
+{{input .D.F "job" "Job" "text" "required" "maxlength=60"}}
+{{input .D.F "part" "Part number" "text" "required" "maxlength=60"}}
+{{input .D.F "part_rev" "Part revision" "text" "maxlength=20"}}
+{{input .D.F "op" "Operation" "text" "required" "maxlength=20"}}
+{{input .D.F "planned" "Planned cycles" "number" "min=0"}}
+{{input .D.F "due_back" "Back by" "date"}}
+{{input .D.F "person" "Taken by" "text" "required" "maxlength=80"}}
+</div>
+<p class="hint">Made for: {{range $i, $t := $x.Fits}}{{if $i}}; {{end}}{{$t.Part}} {{if $t.PartRev}}rev. {{$t.PartRev}} {{end}}operation {{$t.Op}}{{else}}nothing yet{{end}}. One cycle is one clamping, however many parts the fixture holds.</p>
+<div class="actions"><button type="submit">Hand out</button><a class="button ghost" href="/fixtures/{{$x.ID}}">Cancel</a></div>
+</form></section>
+{{end}}

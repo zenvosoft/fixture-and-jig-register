@@ -1,0 +1,16 @@
+{{define "content"}}
+<section class="card"><h1>Settings</h1>
+<form method="post" action="/settings">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{input .D.F "soon_days" "Announce checks and care … days ahead" "number" "required" "min=0" "max=365"}}
+{{input .D.F "soon_percent" "Announce when … % of the cycle interval is used" "number" "required" "min=1" "max=100"}}
+{{input .D.F "extend_days" "A check can be postponed by at most … days" "number" "required" "min=0" "max=365"}}
+{{input .D.F "extend_percent" "… and by at most … % of the cycle interval" "number" "required" "min=0" "max=100"}}
+{{input .D.F "hourly_rate" "Toolmaker, cost per hour" "number" "required" "min=0" "step=any"}}
+{{input .D.F "lift_kg" "Lifting notice above … kg (0 = never)" "number" "required" "min=0" "step=any"}}
+{{input .D.F "seen_days" "Stocktake: look for what was not seen for … days" "number" "required" "min=1" "max=3650"}}
+</div>
+<p class="hint">Take the weight for the lifting notice from your own risk assessment. The value set at the start is only an example. A new hourly rate applies to work finished from now on.</p>
+<button type="submit">Save</button>
+</form></section>
+{{end}}

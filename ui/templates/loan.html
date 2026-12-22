@@ -1,0 +1,28 @@
+{{define "content"}}{{$l := .D.Loan}}
+<div class="page-head"><h1>{{$l.Fixture.Label}} at {{$l.Machine}} {{badge $l.StatusKind $l.StatusText}}</h1><a class="button ghost" href="/fixtures/{{$l.FixtureID}}">Fixture</a></div>
+<section class="card"><dl class="facts">
+<dt>Job</dt><dd>{{$l.Job}}</dd>
+<dt>Part, operation</dt><dd>{{$l.Part}}{{if $l.PartRev}} rev. {{$l.PartRev}}{{end}}, {{$l.Op}}</dd>
+<dt>Taken by</dt><dd>{{$l.Person}}, {{datetime $l.CreatedAt}}</dd>
+<dt>Back by</dt><dd>{{date $l.DueBack}}</dd>
+<dt>Cycles in this use</dt><dd>{{$l.Cycles}}{{if $l.Planned}} of {{$l.Planned}} planned{{end}}</dd>
+{{if $l.Open}}{{if $l.Fixture.DueCycles}}<dt>Cycles left before the check</dt><dd>{{$l.Fixture.CyclesLeft}}</dd>{{end}}
+{{else}}<dt>Returned</dt><dd>{{datetime $l.ReturnedAt}}, booked by {{$l.ReturnedBy}}</dd>{{if $l.Note}}<dt>Note</dt><dd>{{$l.Note}}</dd>{{end}}{{end}}
+</dl></section>
+{{if and $l.Open (can $ "operator")}}
+<div class="grid two">
+<section class="card"><h2>Book back in</h2>
+<form method="post" action="/loans/{{$l.ID}}/return">{{csrf $}}{{formerror .D.F}}
+{{input .D.F "cycles" "Cycles in this use, total" "number" "required" "min=0"}}
+{{choose .D.F "condition" "Condition" .D.Conditions "required"}}
+{{input .D.F "note" "What is worn or damaged" "text" "maxlength=300"}}
+{{input .D.F "location" "Place" "text" "required" "maxlength=40"}}
+<p class="hint">Clean the fixture and look at stops, pins and clamps first. Damage puts it on hold and orders a repair.</p>
+<button type="submit">Book in</button></form></section>
+<section class="card"><h2>Count cycles while it is running</h2>
+<form class="inline" method="post" action="/loans/{{$l.ID}}/cycles">{{csrf $}}
+<div class="field"><label for="add">Cycles since the last entry</label><input id="add" name="add" type="number" min="1" required></div>
+<button type="submit">Count</button></form>
+<p class="hint">Useful for long jobs, so that the due check is noticed in time. A machine can send the cycles through the API.</p></section>
+</div>{{end}}
+{{end}}

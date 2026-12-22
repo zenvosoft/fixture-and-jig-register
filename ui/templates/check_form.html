@@ -1,0 +1,20 @@
+{{define "content"}}{{$x := .D.Fixture}}{{$f := .D.F}}{{$r := .D.Results}}
+<section class="card"><h1>Check {{$x.Label}}</h1>
+<p>Counter at {{$x.Cycles}} cycles, fixture revision {{or $x.Revision "–"}}.{{if $x.HoldReason}} {{$x.HoldReason}}{{end}}</p>
+{{if $x.Heavy}}{{template "lifting" $x}}{{end}}
+<form method="post" action="/fixtures/{{$x.ID}}/check">{{csrf $}}{{formerror $f}}
+<div class="form-grid">
+{{input $f "date" "Date" "date" "required"}}
+{{choose $f "reason" "Reason" .D.Reasons "required"}}
+{{input $f "gauges" "Gauges used" "text" "maxlength=200"}}
+</div>
+<div class="table-wrap"><table><thead><tr><th>Point</th><th>Limits</th><th>Method</th><th>Finding</th></tr></thead><tbody>
+{{range $x.Points}}{{if .Active}}<tr><td><strong>{{.Name}}</strong></td><td>{{.Limits}}</td><td>{{.Method}}</td>
+<td class="finding">{{if .Measured}}{{input $f .Field "Value" "number" "step=any" "required"}}{{else}}{{choose $f .Field "Finding" $r "required"}}{{end}}</td></tr>{{end}}
+{{else}}<tr><td colspan="4" class="empty">This fixture has no check points yet.</td></tr>{{end}}
+</tbody></table></div>
+{{textarea $f "note" "Note" "maxlength=500"}}
+<p class="hint">One finding outside its limits fails the check, puts the fixture on hold and orders a repair. A passed check releases it and starts the interval again.</p>
+<div class="actions"><button type="submit">Save the check</button><a class="button ghost" href="/fixtures/{{$x.ID}}">Cancel</a></div>
+</form></section>
+{{end}}
